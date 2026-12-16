@@ -9,7 +9,7 @@ exec > >(tee -a "$LOGFILE") 2>&1
 echo "[printwork] startup at $(date -u +'%FT%TZ')"
 
 # Ensure the minimal OS tools and SF3D runtime libraries are present.
-if ! command -v git >/dev/null 2>&1 || ! command -v curl >/dev/null 2>&1; then
+if ! command -v git >/dev/null 2>&1 || ! command -v curl >/dev/null 2>&1 || ! ldconfig -p 2>/dev/null | grep -q "libGL.so.1"; then
   apt-get update
   apt-get install -y --no-install-recommends git curl libgl1 libglib2.0-0 build-essential
   rm -rf /var/lib/apt/lists/*
