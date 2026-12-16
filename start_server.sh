@@ -8,6 +8,13 @@ exec > >(tee -a "$LOGFILE") 2>&1
 
 echo "[printwork] startup at $(date -u +'%FT%TZ')"
 
+# Ensure the minimal OS tools and SF3D runtime libraries are present.
+if ! command -v git >/dev/null 2>&1 || ! command -v curl >/dev/null 2>&1; then
+  apt-get update
+  apt-get install -y --no-install-recommends git curl libgl1 libglib2.0-0 build-essential
+  rm -rf /var/lib/apt/lists/*
+fi
+
 WORKER_DIR="${PYWORKER_DIR:-/workspace/printwork-worker}"
 WORKER_REPO="${PYWORKER_REPO:-https://github.com/skuggadnb-maker/printwork-sf3d-worker.git}"
 MODEL_DIR="${SF3D_REPO_DIR:-/workspace/stable-fast-3d}"
@@ -47,7 +54,7 @@ python -m uvicorn server:app --app-dir "$WORKER_DIR" --host 127.0.0.1 --port 800
 SERVER_PID=$!
 
 READY=0
-for _ in $(seq 1 240); do
+for _ in $(seq 1 600); do
   if curl -fsS http://127.0.0.1:8000/health >/dev/null 2>&1; then
     READY=1
     break
@@ -60,7 +67,7 @@ for _ in $(seq 1 240); do
 done
 
 if [[ "$READY" -ne 1 ]]; then
-  echo "[printwork] SF3D did not become ready within 240 seconds."
+  echo "[printwork] SF3D did not become ready within 600 seconds."
   kill "$SERVER_PID" 2>/dev/null || true
   exit 1
 fi
