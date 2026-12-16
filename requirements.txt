@@ -1,4 +1,7 @@
+# Vast PyWorker SDK and the small HTTP model-server layer.
+# Install these before SF3D's pinned requirements so SF3D keeps its tested
+# transformer / numpy versions.
 vastai>=0.3.0
 fastapi>=0.110,<1
-uvicorn[standard]>=0.27,<1
+uvicorn[standard]>=0.27,<0.32
 pillow>=10,<12
