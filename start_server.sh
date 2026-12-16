@@ -44,7 +44,7 @@ if [[ ! -f "$MODEL_DIR/requirements.txt" ]]; then
   rm -rf "$MODEL_DIR"
   git clone --depth 1 https://github.com/Stability-AI/stable-fast-3d.git "$MODEL_DIR"
 fi
-python -m pip install --no-cache-dir -r "$MODEL_DIR/requirements.txt"
+(cd "$MODEL_DIR" && python -m pip install --no-cache-dir -r requirements.txt)
 
 cd "$WORKER_DIR"
 mkdir -p /var/log
